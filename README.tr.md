@@ -4,6 +4,21 @@
 
 Windows 11 (24H2 / 25H2 / Insider) üzerinde `C:` diskinde onlarca GB boş alan olmasına rağmen **bölüm küçültme (shrink)** yapılamadığında — özellikle **Ubuntu / Linux Dual-Boot** için alan açarken veya mevcut Linux bölümünü büyütürken — karşılaşılan kilitlenmeleri USB veya WinRE olmadan çözen PowerShell + WinPE araç setidir.
 
+> [!IMPORTANT]
+> ### ⭐ Kesin Çözüm (Kilitlenmeyi %100 Çözen Asıl Adım)
+> Windows 11'de açılıştaki `chkdsk /offlinescanandfix` ve `chkdsk /f` çoğu zaman temiz görünen diski atlar, WinRE'de Komut İstemi olmayabilir ve DiskGenius WinPE komut istemini (`Shift+F10` / `Ctrl+Shift+Esc`) kilitler — bu yüzden gizli `$Bitmap` / `$MFT` bitmap hataları temizlenemez ve **GParted, MiniTool (Code 40), AOMEI (Code 48) ve DiskGenius WinPE**'nin dördü de işlemi iptal eder.
+>
+> **Bunu %100 bypass eden kesin yol (USB ve WinRE gerekmez):**
+> 1. BitLocker'ın kapalı olduğundan emin olun (`02_disable_bitlocker.bat`), ardından **`04_install_winpe_and_diskgenius.bat`** ile minimal resmi Microsoft ADK (`winpe.wim`) + DiskGenius Free kurun.
+> 2. **`05_boot_oneshot_winpe_chkdsk.bat`** çalıştırın → `bcdedit /bootsequence` ile **tek seferlik saf Microsoft WinPE Komut İstemi** oluşturur ve yeniden başlatmada doğrudan kilitsiz `X:\Windows\System32>` ekranını açar *(GRUB çıkarsa **Windows Boot Manager** seçin)*.
+> 3. Siyah WinPE ekranında `dir C:\Windows` ile sürücü harfini doğrulayıp *(boşsa `D:` kullanın)* şu 2 komutu yazın:
+>    ```cmd
+>    chkdsk C: /f /x
+>    wpeutil reboot
+>    ```
+>    `$Bitmap` ve `$MFT` bitmap hataları 20–30 saniyede çevrimdışı onarılır ve bilgisayar otomatik normal Windows'a döner.
+> 4. **DiskGenius** → `Local Disk (C:)` → **Resize Partition** (`Space of Front Part: 0.00KB`, `Space of Rear Part: 50.00GB`) → **Start** deyin — DiskGenius WinPE artık **0 hata** ile 50 GB'ı anında ayırır!
+
 ---
 
 ## Hangi Sorunları Çözer?

@@ -4,6 +4,21 @@
 
 A practical, battle-tested PowerShell + WinPE toolkit for solving the notorious **Windows 11 (24H2 / 25H2 / Insider)** `C:` partition shrink deadlock — especially when preparing or expanding space for a **Linux / Ubuntu dual-boot** setup without wiping Windows or fighting WinRE / Live USB loops.
 
+> [!IMPORTANT]
+> ### ⭐ The Definitive Fix (What Actually Broke the Deadlock)
+> On Windows 11, boot-time `chkdsk /offlinescanandfix` / `chkdsk /f` frequently skips clean-flagged volumes, WinRE often lacks a Command Prompt, and DiskGenius WinPE locks out `cmd.exe` (`Shift+F10` / `Ctrl+Shift+Esc` disabled) — leaving hidden `$Bitmap` / `$MFT` bitmap errors that cause **GParted, MiniTool (Code 40), AOMEI (Code 48), and DiskGenius WinPE** to all abort.
+>
+> **The 100% working bypass (no USB, no WinRE needed):**
+> 1. Run **`04_install_winpe_and_diskgenius.bat`** (installs minimal signed Microsoft ADK `winpe.wim` + DiskGenius Free). *(Make sure BitLocker is `Off` first via Step 02!)*
+> 2. Run **`05_boot_oneshot_winpe_chkdsk.bat`** → creates a **one-shot UEFI Microsoft WinPE Command Prompt** (`bcdedit /bootsequence`) and reboots straight into an unlocked `X:\Windows\System32>` prompt *(select **Windows Boot Manager** if GRUB appears)*.
+> 3. In WinPE CMD, verify the drive letter (`dir C:\Windows` — use `D:` if shifted) and run:
+>    ```cmd
+>    chkdsk C: /f /x
+>    wpeutil reboot
+>    ```
+>    This repairs `$Bitmap` and `$MFT` bitmap errors offline in 20–30 seconds and automatically boots back into normal Windows.
+> 4. Open **DiskGenius** → right-click **`Local Disk (C:)`** → **Resize Partition** (`Space of Front Part: 0.00KB`, `Space of Rear Part: 50.00GB`) → **Start**. DiskGenius WinPE now passes with **0 errors** and frees the space immediately!
+
 ---
 
 ## What Problems Does This Solve?
